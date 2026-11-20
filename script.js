@@ -2084,7 +2084,22 @@ if (('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) && ch
                     console.log('DEBUG: Failed to send event - va:', !!window.va, 'language:', !!language);
                 }
 
-                if (typeof recognition !== 'undefined') recognition.lang = pendingGameLang;
+                if (typeof recognition !== 'undefined') {
+                    // Stop recognition to apply language change
+                    try {
+                        recognition.stop();
+                    } catch (e) {
+                        console.warn('Failed to stop recognition:', e);
+                    }
+                    // Update language
+                    recognition.lang = pendingGameLang;
+                    // Restart recognition with new language
+                    try {
+                        recognition.start();
+                    } catch (e) {
+                        console.warn('Failed to restart recognition:', e);
+                    }
+                }
                 if (isIOS) initIOSSpeechFallback();
 
                 // Immediately start game with selected language
